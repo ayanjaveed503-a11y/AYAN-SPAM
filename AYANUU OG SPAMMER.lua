@@ -1,773 +1,687 @@
--- Delta Multi Player Spammer + Premium Glassmorphism UI V6.0
--- Custom Engineered for AYANUU
+-- Universal Executor Compatibility & Services Check
+local CoreGui = game:FindFirstChild("CoreGui") or game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+local SoundService = game:GetService("SoundService")
 
+-- Safe Parent determination for different executors
+local guiParent = CoreGui
+pcall(function()
+    if gethui then
+        guiParent = gethui()
+    end
+end)
+
+-- Cleanup old GUI if exists
+if guiParent:FindFirstChild("AyanuuSpammer") then
+    guiParent.AyanuuSpammer:Destroy()
+end
+
+-- ScreenGui Setup
 local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AyanuuSpammer"
+ScreenGui.Parent = guiParent
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+
+----------------------------------------------------------------
+-- 0. BACKGROUND MUSIC AUTO-PLAY (ID: 1848354536)
+----------------------------------------------------------------
+task.spawn(function()
+    pcall(function()
+        local bgSound = Instance.new("Sound")
+        bgSound.Name = "AyanuuMusic"
+        bgSound.SoundId = "rbxassetid://1848354536"
+        bgSound.Volume = 1
+        bgSound.Looped = true
+        bgSound.Parent = SoundService
+        bgSound:Play()
+    end)
+end)
+
+----------------------------------------------------------------
+-- 1. MAIN iOS GLASS BUBBLE WINDOW (Draggable)
+----------------------------------------------------------------
 local MainFrame = Instance.new("Frame")
-local Title = Instance.new("TextLabel")
-local ToggleCircle = Instance.new("TextButton")
-local CircleCorner = Instance.new("UICorner")
-
--- Navigation & Control Toggles
-local SideToggleBtn = Instance.new("TextButton")
-local ToggleBtn = Instance.new("TextButton")
-local StatusLabel = Instance.new("TextLabel")
-
--- Settings Inputs
-local YourNameInput = nil
-local CustomMsgInput = nil
-local FastBtn = Instance.new("TextButton")
-local SlowBtn = Instance.new("TextButton")
-local UserDefinedDelay = 2.5
-
-local PaddingToggleBtn = Instance.new("TextButton")
-local AutoToggleBtn = Instance.new("TextButton")
-local ManualContainer = Instance.new("Frame")
-local UIListLayout = Instance.new("UIListLayout")
-
-local TargetsScrollingFrame = Instance.new("ScrollingFrame")
-local TargetsListLayout = Instance.new("UIListLayout")
-local TargetsTextBoxesList = {}
-
--- Interactive Framework
-local DialogFrame = Instance.new("Frame")
-local DialogLabel = Instance.new("TextLabel")
-local YesBtn = Instance.new("TextButton")
-local NoBtn = Instance.new("TextButton")
-
-local antiAfkActive = true
-local antiFlingActive = true
-
-local PaddingsList = {
-    " ______________________________________________________________", 
-    " - _ - _ - _ - _ - _ - _ - _ - _ - _ - _-- _ - _ - _ - _ - _ - ", 
-    " o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|o_O|",         
-    " (!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)(!)", 
-    " @=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=@=" 
-}
-
--- Main Frame Config (Thicker & Shifted Upwards)
-MainFrame.Name = "AyanPremiumSpammer"
-MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
-MainFrame.BackgroundTransparency = 0.35 -- Glass Effect (Gameplay visibility)
-MainFrame.Position = UDim2.new(0.12, 0, 0.15, 0) -- Fixed vertical position
-MainFrame.Size = UDim2.new(0, 360, 0, 540) -- Made thicker
+MainFrame.Size = UDim2.new(0, 440, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -220, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+MainFrame.BackgroundTransparency = 0.25 -- iOS Frosted Glass Translucency
+MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
+MainFrame.ZIndex = 2
+MainFrame.Parent = ScreenGui
 
 local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 16)
+MainCorner.CornerRadius = UDim.new(0, 22) -- Smooth iOS Bubble Curves
 MainCorner.Parent = MainFrame
 
+-- iOS Glass Border Stroke
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Thickness = 2
-MainStroke.Color = Color3.fromRGB(0, 255, 200)
-MainStroke.Transparency = 0.3
+MainStroke.Color = Color3.fromRGB(255, 255, 255)
+MainStroke.Transparency = 0.6
+MainStroke.Thickness = 1.5
 MainStroke.Parent = MainFrame
 
--- Premium Glass Background Frost Effect Filter
-local BlurImage = Instance.new("ImageLabel")
-BlurImage.Name = "GlassBlurFilter"
-BlurImage.Parent = MainFrame
-BlurImage.Size = UDim2.new(1, 0, 1, 0)
-BlurImage.Image = "rbxassetid://13414163456"
-BlurImage.ImageTransparency = 0.92
-BlurImage.ScaleType = Enum.ScaleType.Crop
-local BlurCorner = Instance.new("UICorner")
-BlurCorner.CornerRadius = UDim.new(0, 16)
-BlurCorner.Parent = BlurImage
+-- Top Bar Title (iOS Header Style)
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, 0, 0, 50)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "⚡ AYANUU SPAMMER // iOS ⚡"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 16
+TitleLabel.ZIndex = 3
+TitleLabel.Parent = MainFrame
 
--- ==========================================
--- 🛡️ "PLAYER" UTILITY PANEL (RIGHT SIDE 1) 🛡️
--- ==========================================
-local PlayerPanel = Instance.new("Frame")
-PlayerPanel.Name = "PlayerPanel"
-PlayerPanel.Parent = MainFrame
-PlayerPanel.BackgroundColor3 = Color3.fromRGB(15, 15, 22)
-PlayerPanel.BackgroundTransparency = 0.4
-PlayerPanel.Position = UDim2.new(1, 10, 0, 0)
-PlayerPanel.Size = UDim2.new(0, 180, 0, 140)
+-- Minimize Button (-) [iOS Capsule Style]
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Size = UDim2.new(0, 32, 0, 32)
+MinimizeBtn.Position = UDim2.new(1, -42, 0, 9)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.BackgroundTransparency = 0.8
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.Text = "—"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 14
+MinimizeBtn.ZIndex = 4
+MinimizeBtn.Parent = MainFrame
 
-local PlrCorner = Instance.new("UICorner")
-PlrCorner.CornerRadius = UDim.new(0, 12)
-PlrCorner.Parent = PlayerPanel
+local MinimizeCorner = Instance.new("UICorner")
+MinimizeCorner.CornerRadius = UDim.new(1, 0) -- Perfect Circle Capsule
+MinimizeCorner.Parent = MinimizeBtn
 
-local PlrStroke = Instance.new("UIStroke")
-PlrStroke.Thickness = 1.5
-PlrStroke.Color = Color3.fromRGB(255, 0, 100)
-PlrStroke.Transparency = 0.4
-PlrStroke.Parent = PlayerPanel
+----------------------------------------------------------------
+-- 2. iOS TRANSLUCENT INPUT FIELDS GRID
+----------------------------------------------------------------
 
-local PlrTitle = Instance.new("TextLabel")
-PlrTitle.Size = UDim2.new(1, 0, 0, 30)
-PlrTitle.BackgroundColor3 = Color3.fromRGB(30, 20, 35)
-PlrTitle.BackgroundTransparency = 0.2
-PlrTitle.Font = Enum.Font.SourceSansBold
-PlrTitle.Text = "🛡️ PLAYER STATUS"
-PlrTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-PlrTitle.TextSize = 13
-PlrTitle.Parent = PlayerPanel
-local PtCorner = Instance.new("UICorner") PtCorner.CornerRadius = UDim.new(0,12) PtCorner.Parent = PlrTitle
+-- TARGET Box
+local TargetLabel = Instance.new("TextLabel")
+TargetLabel.Size = UDim2.new(0, 190, 0, 18)
+TargetLabel.Position = UDim2.new(0, 20, 0, 60)
+TargetLabel.BackgroundTransparency = 1
+TargetLabel.Font = Enum.Font.GothamBold
+TargetLabel.Text = "🎯 TARGET USER"
+TargetLabel.TextColor3 = Color3.fromRGB(180, 200, 255)
+TargetLabel.TextSize = 11
+TargetLabel.TextXAlignment = Enum.TextXAlignment.Left
+TargetLabel.ZIndex = 3
+TargetLabel.Parent = MainFrame
 
-local AntiAfkToggleBtn = Instance.new("TextButton")
-local AntiFlingToggleBtn = Instance.new("TextButton")
+local TargetBox = Instance.new("TextBox")
+TargetBox.Size = UDim2.new(0, 195, 0, 38)
+TargetBox.Position = UDim2.new(0, 20, 0, 80)
+TargetBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TargetBox.BackgroundTransparency = 0.85 -- Glass Input Box
+TargetBox.BorderSizePixel = 0
+TargetBox.Font = Enum.Font.Gotham
+TargetBox.PlaceholderText = "Enter target..."
+TargetBox.Text = ""
+TargetBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+TargetBox.TextSize = 12
+TargetBox.ZIndex = 3
+TargetBox.Parent = MainFrame
 
-local function StylePlrButton(btn, text, pos, active)
-    btn.Parent = PlayerPanel
-    btn.Position = pos
-    btn.Size = UDim2.new(1, -20, 0, 32)
-    btn.Font = Enum.Font.SourceSansBold
-    btn.Text = text
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.TextSize = 12
-    btn.BackgroundColor3 = active and Color3.fromRGB(35, 150, 80) or Color3.fromRGB(180, 50, 50)
-    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 6) c.Parent = btn
-end
-StylePlrButton(AntiAfkToggleBtn, "🛡️ ANTI-AFK: ON", UDim2.new(0, 10, 0, 45), true)
-StylePlrButton(AntiFlingToggleBtn, "🛡️ ANTI-FLING: ON", UDim2.new(0, 10, 0, 88), true)
+local TargetCorner = Instance.new("UICorner")
+TargetCorner.CornerRadius = UDim.new(0, 12)
+TargetCorner.Parent = TargetBox
 
--- ==========================================
--- 👑 PREMIUM UTILITIES SIDE PANEL (RIGHT SIDE 2) 👑
--- ==========================================
-local SidePanel = Instance.new("Frame")
-local SideTitle = Instance.new("TextLabel")
-local SearchBar = Instance.new("TextBox")
-local PlayerScroll = Instance.new("ScrollingFrame")
-local PlayerListLayout = Instance.new("UIListLayout")
-local CmdScroll = Instance.new("ScrollingFrame")
-local CmdListLayout = Instance.new("UIListLayout")
+-- SYMBOL Box
+local SymbolLabel = Instance.new("TextLabel")
+SymbolLabel.Size = UDim2.new(0, 190, 0, 18)
+SymbolLabel.Position = UDim2.new(0, 225, 0, 60)
+SymbolLabel.BackgroundTransparency = 1
+SymbolLabel.Font = Enum.Font.GothamBold
+SymbolLabel.Text = "✏️ CUSTOM SYMBOL"
+SymbolLabel.TextColor3 = Color3.fromRGB(180, 200, 255)
+SymbolLabel.TextSize = 11
+SymbolLabel.TextXAlignment = Enum.TextXAlignment.Left
+SymbolLabel.ZIndex = 3
+SymbolLabel.Parent = MainFrame
 
-SidePanel.Name = "AyanSidePanel"
-SidePanel.Parent = MainFrame
-SidePanel.BackgroundColor3 = Color3.fromRGB(14, 14, 22)
-SidePanel.BackgroundTransparency = 0.4
-SidePanel.Position = UDim2.new(1, 10, 0, 155)
-SidePanel.Size = UDim2.new(0, 240, 0, 385)
-SidePanel.Visible = true
+local SymbolBox = Instance.new("TextBox")
+SymbolBox.Size = UDim2.new(0, 195, 0, 38)
+SymbolBox.Position = UDim2.new(0, 225, 0, 80)
+SymbolBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SymbolBox.BackgroundTransparency = 0.85
+SymbolBox.BorderSizePixel = 0
+SymbolBox.Font = Enum.Font.Gotham
+SymbolBox.PlaceholderText = "-_-"
+SymbolBox.Text = "-_-"
+SymbolBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SymbolBox.TextSize = 12
+SymbolBox.ZIndex = 3
+SymbolBox.Parent = MainFrame
 
-local SideCorner = Instance.new("UICorner")
-SideCorner.CornerRadius = UDim.new(0, 14)
-SideCorner.Parent = SidePanel
+local SymbolCorner = Instance.new("UICorner")
+SymbolCorner.CornerRadius = UDim.new(0, 12)
+SymbolCorner.Parent = SymbolBox
 
-local SideStroke = Instance.new("UIStroke")
-SideStroke.Thickness = 1.5
-SideStroke.Color = Color3.fromRGB(0, 180, 255)
-SideStroke.Transparency = 0.4
-SideStroke.Parent = SidePanel
+-- COUNT Box
+local CountLabel = Instance.new("TextLabel")
+CountLabel.Size = UDim2.new(0, 190, 0, 18)
+CountLabel.Position = UDim2.new(0, 20, 0, 130)
+CountLabel.BackgroundTransparency = 1
+CountLabel.Font = Enum.Font.GothamBold
+CountLabel.Text = "🔢 SPAM COUNT"
+CountLabel.TextColor3 = Color3.fromRGB(180, 200, 255)
+CountLabel.TextSize = 11
+CountLabel.TextXAlignment = Enum.TextXAlignment.Left
+CountLabel.ZIndex = 3
+CountLabel.Parent = MainFrame
 
-SideTitle.Size = UDim2.new(1, 0, 0, 30)
-SideTitle.BackgroundColor3 = Color3.fromRGB(25, 30, 45)
-SideTitle.BackgroundTransparency = 0.2
-SideTitle.Font = Enum.Font.SourceSansBold
-SideTitle.Text = "⚡ TARGET CONTROLS"
-SideTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-SideTitle.TextSize = 13
-SideTitle.Parent = SidePanel
-local StCorner = Instance.new("UICorner") StCorner.CornerRadius = UDim.new(0, 14) StCorner.Parent = SideTitle
+local CountBox = Instance.new("TextBox")
+CountBox.Size = UDim2.new(0, 195, 0, 38)
+CountBox.Position = UDim2.new(0, 20, 0, 150)
+CountBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+CountBox.BackgroundTransparency = 0.85
+CountBox.BorderSizePixel = 0
+CountBox.Font = Enum.Font.Gotham
+CountBox.Text = "140"
+CountBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+CountBox.TextSize = 12
+CountBox.ZIndex = 3
+CountBox.Parent = MainFrame
 
-SearchBar.Parent = SidePanel
-SearchBar.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
-SearchBar.BackgroundTransparency = 0.3
-SearchBar.Position = UDim2.new(0, 10, 0, 38)
-SearchBar.Size = UDim2.new(1, -20, 0, 28)
-SearchBar.Font = Enum.Font.SourceSans
-SearchBar.PlaceholderText = "🔍 Search Target Player..."
-SearchBar.Text = ""
-SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
-SearchBar.TextSize = 12
-local Sc = Instance.new("UICorner") Sc.CornerRadius = UDim.new(0, 6) Sc.Parent = SearchBar
+local CountCorner = Instance.new("UICorner")
+CountCorner.CornerRadius = UDim.new(0, 12)
+CountCorner.Parent = CountBox
 
-PlayerScroll.Parent = SidePanel
-PlayerScroll.BackgroundTransparency = 1
-PlayerScroll.Position = UDim2.new(0, 10, 0, 72)
-PlayerScroll.Size = UDim2.new(1, -20, 0, 120)
-PlayerScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-PlayerScroll.ScrollBarThickness = 3
-PlayerListLayout.Parent = PlayerScroll
-PlayerListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-PlayerListLayout.Padding = UDim.new(0, 4)
+-- SPEED Box
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Size = UDim2.new(0, 190, 0, 18)
+SpeedLabel.Position = UDim2.new(0, 225, 0, 130)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Font = Enum.Font.GothamBold
+SpeedLabel.Text = "⏱️ SPEED (Delay)"
+SpeedLabel.TextColor3 = Color3.fromRGB(180, 200, 255)
+SpeedLabel.TextSize = 11
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpeedLabel.ZIndex = 3
+SpeedLabel.Parent = MainFrame
 
-CmdScroll.Parent = SidePanel
-CmdScroll.BackgroundTransparency = 1
-CmdScroll.Position = UDim2.new(0, 10, 0, 200)
-CmdScroll.Size = UDim2.new(1, -20, 0, 175)
-CmdScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-CmdScroll.ScrollBarThickness = 3
-CmdListLayout.Parent = CmdScroll
-CmdListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-CmdListLayout.Padding = UDim.new(0, 5)
+local SpeedBox = Instance.new("TextBox")
+SpeedBox.Size = UDim2.new(0, 195, 0, 38)
+SpeedBox.Position = UDim2.new(0, 225, 0, 150)
+SpeedBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.BackgroundTransparency = 0.85
+SpeedBox.BorderSizePixel = 0
+SpeedBox.Font = Enum.Font.Gotham
+SpeedBox.Text = "1"
+SpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.TextSize = 12
+SpeedBox.ZIndex = 3
+SpeedBox.Parent = MainFrame
 
--- Neon Gradient Loop
-task.spawn(function()
-    local hue = 0
-    while task.wait(0.03) do
-        hue = hue + 1
-        if hue > 360 then hue = 0 end
-        local rainbowColor = Color3.fromHSV(hue/360, 0.8, 1)
-        MainStroke.Color = rainbowColor
-        SideStroke.Color = rainbowColor
-        PlrStroke.Color = rainbowColor
-        Title.TextColor3 = rainbowColor
+local SpeedCorner = Instance.new("UICorner")
+SpeedCorner.CornerRadius = UDim.new(0, 12)
+SpeedCorner.Parent = SpeedBox
+
+----------------------------------------------------------------
+-- 3. MIDDLE CONTROL BUTTONS (iOS Glass Buttons)
+----------------------------------------------------------------
+local MultiBtn = Instance.new("TextButton")
+MultiBtn.Size = UDim2.new(0, 195, 0, 40)
+MultiBtn.Position = UDim2.new(0, 20, 0, 205)
+MultiBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MultiBtn.BackgroundTransparency = 0.85
+MultiBtn.Font = Enum.Font.GothamBold
+MultiBtn.Text = "🎯 MULTI TARGETS"
+MultiBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MultiBtn.TextSize = 12
+MultiBtn.ZIndex = 3
+MultiBtn.Parent = MainFrame
+
+local MultiCorner = Instance.new("UICorner")
+MultiCorner.CornerRadius = UDim.new(0, 12)
+MultiCorner.Parent = MultiBtn
+
+local AutoSymbolBtn = Instance.new("TextButton")
+AutoSymbolBtn.Size = UDim2.new(0, 195, 0, 40)
+AutoSymbolBtn.Position = UDim2.new(0, 225, 0, 205)
+AutoSymbolBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+AutoSymbolBtn.BackgroundTransparency = 0.85
+AutoSymbolBtn.Font = Enum.Font.GothamBold
+AutoSymbolBtn.Text = "⚡ AUTO SYMBOL: OFF"
+AutoSymbolBtn.TextColor3 = Color3.fromRGB(239, 68, 68)
+AutoSymbolBtn.TextSize = 12
+AutoSymbolBtn.ZIndex = 3
+AutoSymbolBtn.Parent = MainFrame
+
+local AutoSymbolCorner = Instance.new("UICorner")
+AutoSymbolCorner.CornerRadius = UDim.new(0, 12)
+AutoSymbolCorner.Parent = AutoSymbolBtn
+
+local autoSymbolsActive = false
+AutoSymbolBtn.MouseButton1Click:Connect(function()
+    autoSymbolsActive = not autoSymbolsActive
+    if autoSymbolsActive then
+        AutoSymbolBtn.Text = "⚡ AUTO SYMBOL: ON"
+        AutoSymbolBtn.TextColor3 = Color3.fromRGB(74, 222, 128)
+    else
+        AutoSymbolBtn.Text = "⚡ AUTO SYMBOL: OFF"
+        AutoSymbolBtn.TextColor3 = Color3.fromRGB(239, 68, 68)
     end
 end)
 
-if syn and syn.protect_gui then syn.protect_gui(ScreenGui)
-elseif getgenv and getgenv().protect_gui then getgenv().protect_gui(ScreenGui) end
-ScreenGui.Parent = game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+----------------------------------------------------------------
+-- 4. MULTI-TARGETS POPUP PANEL (GLASS STYLE WITH ❌ DELETE)
+----------------------------------------------------------------
+local multiTargetList = {}
 
-ToggleCircle.Parent = ScreenGui
-ToggleCircle.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-ToggleCircle.Position = UDim2.new(0, 15, 0.4, 0)
-ToggleCircle.Size = UDim2.new(0, 50, 0, 50)
-ToggleCircle.Font = Enum.Font.SourceSansBold
-ToggleCircle.Text = "⚡"
-ToggleCircle.TextColor3 = Color3.fromRGB(0, 255, 200)
-ToggleCircle.TextSize = 24
-ToggleCircle.Active = true
-ToggleCircle.Draggable = true
-CircleCorner.CornerRadius = UDim.new(1, 0)
-CircleCorner.Parent = ToggleCircle
-local CircleStroke = Instance.new("UIStroke") CircleStroke.Thickness = 2 CircleStroke.Color = Color3.fromRGB(0,255,200) CircleStroke.Parent = ToggleCircle
+local MultiPanel = Instance.new("Frame")
+MultiPanel.Size = UDim2.new(0, 340, 0, 260)
+MultiPanel.Position = UDim2.new(0.5, -170, 0.5, -130)
+MultiPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MultiPanel.BackgroundTransparency = 0.15
+MultiPanel.BorderSizePixel = 0
+MultiPanel.Visible = false
+MultiPanel.ZIndex = 10
+MultiPanel.Parent = ScreenGui
 
-ToggleCircle.MouseButton1Click:Connect(function()
-    MainFrame.Visible = not MainFrame.Visible
-end)
+local MultiPanelCorner = Instance.new("UICorner")
+MultiPanelCorner.CornerRadius = UDim.new(0, 18)
+MultiPanelCorner.Parent = MultiPanel
 
-Title.Name = "HeaderTitle"
-Title.Parent = MainFrame
-Title.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-Title.BackgroundTransparency = 0.5
-Title.Size = UDim2.new(1, 0, 0, 34)
-Title.Font = Enum.Font.SourceSansBold
-Title.Text = "👑 AYANUU PREMIUM DASHBOARD V6.0 👑"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 13
-local Tc = Instance.new("UICorner") Tc.CornerRadius = UDim.new(0, 16) Tc.Parent = Title
+local MultiPanelStroke = Instance.new("UIStroke")
+MultiPanelStroke.Color = Color3.fromRGB(255, 255, 255)
+MultiPanelStroke.Transparency = 0.5
+MultiPanelStroke.Thickness = 1.5
+MultiPanelStroke.Parent = MultiPanel
 
-SideToggleBtn.Parent = MainFrame
-SideToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
-SideToggleBtn.Position = UDim2.new(1, -125, 0, 5)
-SideToggleBtn.Size = UDim2.new(0, 120, 0, 24)
-SideToggleBtn.Font = Enum.Font.SourceSansBold
-SideToggleBtn.Text = "🔄 Toggle Side Panel"
-SideToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SideToggleBtn.TextSize = 11
-SideToggleBtn.ZIndex = 5
+local MultiPanelTitle = Instance.new("TextLabel")
+MultiPanelTitle.Size = UDim2.new(1, 0, 0, 35)
+MultiPanelTitle.BackgroundTransparency = 1
+MultiPanelTitle.Font = Enum.Font.GothamBold
+MultiPanelTitle.Text = "MULTI-TARGETS MANAGER"
+MultiPanelTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+MultiPanelTitle.TextSize = 14
+MultiPanelTitle.ZIndex = 11
+MultiPanelTitle.Parent = MultiPanel
 
-local Stc = Instance.new("UICorner")
-Stc.CornerRadius = UDim.new(0, 6)
-Stc.Parent = SideToggleBtn
+-- Target Input Box inside Panel
+local MultiTargetBox = Instance.new("TextBox")
+MultiTargetBox.Size = UDim2.new(1, -20, 0, 38)
+MultiTargetBox.Position = UDim2.new(0, 10, 0, 38)
+MultiTargetBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MultiTargetBox.BackgroundTransparency = 0.85
+MultiTargetBox.BorderSizePixel = 0
+MultiTargetBox.Font = Enum.Font.Gotham
+MultiTargetBox.PlaceholderText = "Enter target username..."
+MultiTargetBox.Text = ""
+MultiTargetBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+MultiTargetBox.TextSize = 12
+MultiTargetBox.ZIndex = 11
+MultiTargetBox.Parent = MultiPanel
 
-SideToggleBtn.MouseButton1Click:Connect(function()
-    if SidePanel and PlayerPanel then
-        SidePanel.Visible = not SidePanel.Visible
-        PlayerPanel.Visible = not PlayerPanel.Visible
-    end
-end)
+local MultiTargetCorner = Instance.new("UICorner")
+MultiTargetCorner.CornerRadius = UDim.new(0, 10)
+MultiTargetCorner.Parent = MultiTargetBox
 
-TargetsScrollingFrame.Parent = MainFrame
-Use code with caution.
-TargetsScrollingFrame.BackgroundTransparency = 1
-TargetsScrollingFrame.Position = UDim2.new(0, 15, 0, 42)
-TargetsScrollingFrame.Size = UDim2.new(1, -30, 0, 95)
-TargetsScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-TargetsScrollingFrame.ScrollBarThickness = 3
-TargetsListLayout.Parent = TargetsScrollingFrame
-TargetsListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-TargetsListLayout.Padding = UDim.new(0, 4)
-local function TriggerInteractiveQuestion()
-DialogFrame.Visible = true
-end
-local function CreateDynamicTargetRow(optionalText)
-local RowFrame = Instance.new("Frame")
-local NewBox = Instance.new("TextBox")
-local BoxCorner = Instance.new("UICorner")
-local DeleteBtn = Instance.new("TextButton")
-local DelCorner = Instance.new("UICorner")
-RowFrame.Size = UDim2.new(1, 0, 0, 26)
-RowFrame.BackgroundTransparency = 1
-RowFrame.Parent = TargetsScrollingFrame
-NewBox.Parent = RowFrame
-NewBox.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-NewBox.BackgroundTransparency = 0.3
-NewBox.Size = UDim2.new(1, -32, 1, 0)
-NewBox.Font = Enum.Font.SourceSans
-NewBox.PlaceholderText = "Type targeted player..."
-NewBox.Text = optionalText or ""
-NewBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-NewBox.TextSize = 12
-BoxCorner.CornerRadius = UDim.new(0, 5)
-BoxCorner.Parent = NewBox
-DeleteBtn.Parent = RowFrame
-DeleteBtn.BackgroundColor3 = Color3.fromRGB(180, 45, 45)
-DeleteBtn.Position = UDim2.new(1, -26, 0, 0)
-DeleteBtn.Size = UDim2.new(0, 26, 1, 0)
-DeleteBtn.Font = Enum.Font.SourceSansBold
-DeleteBtn.Text = "❌"
-DeleteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-DeleteBtn.TextSize = 9
-DelCorner.CornerRadius = UDim.new(0, 5)
-DelCorner.Parent = DeleteBtn
-table.insert(TargetsTextBoxesList, NewBox)
-TargetsScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, TargetsListLayout.AbsoluteContentSize.Y)
-NewBox.FocusLost:Connect(function()
-if NewBox.Text ~= "" and NewBox.Text ~= " " then TriggerInteractiveQuestion() end
-end)
-DeleteBtn.MouseButton1Click:Connect(function()
-for idx, trackedBox in ipairs(TargetsTextBoxesList) do
-if trackedBox == NewBox then table.remove(TargetsTextBoxesList, idx) break end
-end
-RowFrame:Destroy()
-task.wait(0.05)
-TargetsScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, TargetsListLayout.AbsoluteContentSize.Y)
-end)
-end
-DialogFrame.Parent = MainFrame
-DialogFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
-DialogFrame.Position = UDim2.new(0, 15, 0, 142)
-DialogFrame.Size = UDim2.new(1, -30, 0, 48)
-DialogFrame.Visible = false
-local dfc = Instance.new("UICorner") dfc.CornerRadius = UDim.new(0,6) dfc.Parent = DialogFrame
-DialogLabel.Parent = DialogFrame
-DialogLabel.BackgroundTransparency = 1
-DialogLabel.Position = UDim2.new(0, 5, 0, 3)
-DialogLabel.Size = UDim2.new(1, -10, 0, 18)
-DialogLabel.Font = Enum.Font.SourceSansBold
-DialogLabel.Text = "❓ Track another target simultaneously?"
-DialogLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
-DialogLabel.TextSize = 12
-local function configureDialogButton(btn, text, pos, bgCol)
-btn.Parent = DialogFrame
-btn.BackgroundColor3 = bgCol
-btn.Position = pos
-btn.Size = UDim2.new(0, 150, 0, 22)
-btn.Font = Enum.Font.SourceSansBold
-btn.Text = text
-btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.TextSize = 11
-local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0,4) c.Parent = btn
-end
-configureDialogButton(YesBtn, "✔ YES (Add More)", UDim2.new(0, 8, 0, 23), Color3.fromRGB(35, 140, 75))
-configureDialogButton(NoBtn, "❌ NO (Lock List)", UDim2.new(0, 172, 0, 23), Color3.fromRGB(150, 40, 40))
-YesBtn.MouseButton1Click:Connect(function() CreateDynamicTargetRow() end)
-NoBtn.MouseButton1Click:Connect(function() DialogFrame.Visible = false end)
-CreateDynamicTargetRow()
-local function CreateTextBox(placeholder, pos)
-local box = Instance.new("TextBox")
-box.Parent = MainFrame
-box.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-box.BackgroundTransparency = 0.3
-box.Position = pos
-box.Size = UDim2.new(1, -30, 0, 26)
-box.Font = Enum.Font.SourceSans
-box.PlaceholderText = placeholder
-box.Text = ""
-box.TextColor3 = Color3.fromRGB(255, 255, 255)
-box.TextSize = 12
-local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 5) corner.Parent = box
-return box
-end
-YourNameInput = CreateTextBox("Type Identity Title Name (Default: AYANUU)...", UDim2.new(0, 15, 0, 195))
-CustomMsgInput = CreateTextBox("Type Premium Custom Message...", UDim2.new(0, 15, 0, 228))
-local function setupSpeedBtn(btn, text, pos)
-btn.Parent = MainFrame
-btn.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-btn.Position = pos
-btn.Size = UDim2.new(0, 160, 0, 26)
-btn.Font = Enum.Font.SourceSansBold
-btn.Text = text
-btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.TextSize = 12
-local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0,5) c.Parent = btn
-end
-setupSpeedBtn(FastBtn, "⚡ FAST ENGINE", UDim2.new(0, 15, 0, 262))
-setupSpeedBtn(SlowBtn, "🐢 CONSERVATIVE", UDim2.new(0, 185, 0, 262))
-FastBtn.MouseButton1Click:Connect(function()
-UserDefinedDelay = 0.4
-FastBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
-SlowBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-end)
-SlowBtn.MouseButton1Click:Connect(function()
-UserDefinedDelay = 3.5
-SlowBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
-FastBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-end)
-local usePadding = true
-local autoPadding = true
-local manualPaddingIndex = 5
-PaddingToggleBtn.Parent = MainFrame
-PaddingToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 140, 75)
-PaddingToggleBtn.Position = UDim2.new(0, 15, 0, 295)
-PaddingToggleBtn.Size = UDim2.new(0, 160, 0, 26)
-PaddingToggleBtn.Font = Enum.Font.SourceSansBold
-PaddingToggleBtn.Text = "Spectrum Padding: ON"
-PaddingToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-PaddingToggleBtn.TextSize = 11
-local pbc = Instance.new("UICorner") pbc.CornerRadius = UDim.new(0,5) pbc.Parent = PaddingToggleBtn
-PaddingToggleBtn.MouseButton1Click:Connect(function()
-usePadding = not usePadding
-PaddingToggleBtn.BackgroundColor3 = usePadding and Color3.fromRGB(35, 140, 75) or Color3.fromRGB(160, 40, 40)
-PaddingToggleBtn.Text = usePadding and "Spectrum Padding: ON" or "Spectrum Padding: OFF"
-end)
-AutoToggleBtn.Parent = MainFrame
-AutoToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 140, 75)
-AutoToggleBtn.Position = UDim2.new(0, 185, 0, 295)
-AutoToggleBtn.Size = UDim2.new(0, 160, 0, 26)
-AutoToggleBtn.Font = Enum.Font.SourceSansBold
-AutoToggleBtn.Text = "Auto Rotation: ON"
-AutoToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-AutoToggleBtn.TextSize = 11
-local abc = Instance.new("UICorner") abc.CornerRadius = UDim.new(0,5) abc.Parent = AutoToggleBtn
-AutoToggleBtn.MouseButton1Click:Connect(function()
-autoPadding = not autoPadding
-AutoToggleBtn.BackgroundColor3 = autoPadding and Color3.fromRGB(35, 140, 75) or Color3.fromRGB(160, 40, 40)
-AutoToggleBtn.Text = autoPadding and "Auto Rotation: ON" or "Auto Rotation: OFF"
-ManualContainer.Visible = not autoPadding
-end)
-ManualContainer.Parent = MainFrame
-ManualContainer.BackgroundTransparency = 1
-ManualContainer.Position = UDim2.new(0, 15, 0, 328)
-ManualContainer.Size = UDim2.new(1, -30, 0, 26)
-ManualContainer.Visible = false
-UIListLayout.Parent = ManualContainer
-UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+-- ADD MORE Button
+local AddMoreBtn = Instance.new("TextButton")
+AddMoreBtn.Size = UDim2.new(0, 145, 0, 32)
+AddMoreBtn.Position = UDim2.new(0, 10, 0, 82)
+AddMoreBtn.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+AddMoreBtn.BackgroundTransparency = 0.3
+AddMoreBtn.Font = Enum.Font.GothamBold
+AddMoreBtn.Text = "➕ ADD MORE"
+AddMoreBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AddMoreBtn.TextSize = 11
+AddMoreBtn.ZIndex = 11
+AddMoreBtn.Parent = MultiPanel
+
+local AddMoreCorner = Instance.new("UICorner")
+AddMoreCorner.CornerRadius = UDim.new(0, 8)
+AddMoreCorner.Parent = AddMoreBtn
+
+-- SAVE & CLOSE Button
+local SaveCloseBtn = Instance.new("TextButton")
+SaveCloseBtn.Size = UDim2.new(0, 145, 0, 32)
+SaveCloseBtn.Position = UDim2.new(1, -155, 0, 82)
+SaveCloseBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+SaveCloseBtn.BackgroundTransparency = 0.3
+SaveCloseBtn.Font = Enum.Font.GothamBold
+SaveCloseBtn.Text = "💾 SAVE & CLOSE"
+SaveCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SaveCloseBtn.TextSize = 11
+SaveCloseBtn.ZIndex = 11
+SaveCloseBtn.Parent = MultiPanel
+
+local SaveCloseCorner = Instance.new("UICorner")
+SaveCloseCorner.CornerRadius = UDim.new(0, 8)
+SaveCloseCorner.Parent = SaveCloseBtn
+
+-- Scrolling Frame for Added Targets List
+local ScrollingTargets = Instance.new("ScrollingFrame")
+ScrollingTargets.Size = UDim2.new(1, -20, 0, 115)
+ScrollingTargets.Position = UDim2.new(0, 10, 0, 125)
+ScrollingTargets.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+ScrollingTargets.BackgroundTransparency = 0.5
+ScrollingTargets.BorderSizePixel = 0
+ScrollingTargets.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollingTargets.ScrollBarThickness = 4
+ScrollingTargets.ZIndex = 11
+ScrollingTargets.Parent = MultiPanel
+
+local ScrollCorner = Instance.new("UICorner")
+ScrollCorner.CornerRadius = UDim.new(0, 10)
+ScrollCorner.Parent = ScrollingTargets
+
+local UIListLayout = Instance.new("UIListLayout")
 UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout.Padding = UDim.new(0, 5)
-local SelectorButtons = {}
-local paddingLabels = {"__", "--", "o_O", "(!)", "@="}
-for i, label in ipairs(paddingLabels) do
-local btn = Instance.new("TextButton")
-btn.Parent = ManualContainer
-btn.BackgroundColor3 = (i == manualPaddingIndex) and Color3.fromRGB(200, 40, 40) or Color3.fromRGB(35, 35, 45)
-btn.Size = UDim2.new(0, 62, 1, 0)
-btn.Font = Enum.Font.SourceSansBold
-btn.Text = label
-btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.TextSize = 11
-local bC = Instance.new("UICorner") bC.CornerRadius = UDim.new(0,4) bC.Parent = btn
-SelectorButtons[i] = btn
-btn.MouseButton1Click:Connect(function()
-manualPaddingIndex = i
-for idx, b in ipairs(SelectorButtons) do b.BackgroundColor3 = (idx == manualPaddingIndex) and Color3.fromRGB(200, 40, 40) or Color3.fromRGB(35, 35, 45) end
-end)
-end
--- ==========================================
--- 🛡️ SYSTEM SECURE LOGIC ENGINE (AFK/FLING) 🛡️
--- ==========================================
-local TweenService = game:GetService("TweenService")
-local Players = game:GetService("Players")
-local CoreGui = game:GetService("CoreGui")
-local VirtualUser = game:GetService("VirtualUser")
-local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
-local p = Players.LocalPlayer
-local AfkScreenGui = nil
-local function CreateAfkGui()
-if CoreGui:FindFirstChild("AYANUU_AFK_Timer") then CoreGui.AYANUU_AFK_Timer:Destroy() end
-AfkScreenGui = Instance.new("ScreenGui")
-AfkScreenGui.Name = "AYANUU_AFK_Timer"
-AfkScreenGui.Parent = CoreGui
-local AfkMainFrame = Instance.new("Frame")
-AfkMainFrame.Size = UDim2.new(0, 240, 0, 150)
-AfkMainFrame.Position = UDim2.new(0.4, 0, 0.4, 0)
-AfkMainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-AfkMainFrame.Active = true
-AfkMainFrame.Draggable = true
-AfkMainFrame.Parent = AfkScreenGui
-Instance.new("UICorner", AfkMainFrame).CornerRadius = UDim.new(0, 10)
-local Header = Instance.new("Frame", AfkMainFrame)
-Header.Size = UDim2.new(1, 0, 0, 25)
-Header.BackgroundTransparency = 1
-local TitleLabel = Instance.new("TextLabel", Header)
-TitleLabel.Size = UDim2.new(1, 0, 1, 0)
-TitleLabel.Text = "AYANUU SYSTEM MONITOR"
-TitleLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
-TitleLabel.TextSize = 13
-TitleLabel.Font = Enum.Font.SourceSansBold
-local TimerLabel = Instance.new("TextLabel", AfkMainFrame)
-TimerLabel.Size = UDim2.new(1, 0, 0, 40)
-TimerLabel.Position = UDim2.new(0, 0, 0, 40)
-TimerLabel.Text = "000:00:00"
-TimerLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
-TimerLabel.TextSize = 20
-TimerLabel.Font = Enum.Font.Code
-TimerLabel.BackgroundTransparency = 1
-local startTime = tick()
-task.spawn(function()
-while AfkScreenGui and AfkScreenGui.Parent do
-local elapsed = tick() - startTime
-local hours = math.floor(elapsed / 3600)
-local minutes = math.floor((elapsed % 3600) / 60)
-local seconds = math.floor(elapsed % 60)
-TimerLabel.Text = string.format("%03d:%02d:%02d", hours, minutes, seconds)
-task.wait(1)
-end
-end)
-end
-CreateAfkGui()
-p.Idled:Connect(function()
-if antiAfkActive then
-VirtualUser:CaptureController()
-VirtualUser:ClickButton2(Vector2.new(0, 0))
-end
-end)
-AntiAfkToggleBtn.MouseButton1Click:Connect(function()
-antiAfkActive = not antiAfkActive
-AntiAfkToggleBtn.BackgroundColor3 = antiAfkActive and Color3.fromRGB(35, 150, 80) or Color3.fromRGB(180, 50, 50)
-AntiAfkToggleBtn.Text = antiAfkActive and "🛡️ ANTI-AFK: ON" or "🛡️ ANTI-AFK: OFF"
-if antiAfkActive then CreateAfkGui() else if CoreGui:FindFirstChild("AYANUU_AFK_Timer") then CoreGui.AYANUU_AFK_Timer:Destroy() end end
-end)
-local connections = {}
-local function setupCharacterCollision(character)
-local steppedConn = RunService.Stepped:Connect(function()
-if antiFlingActive and character:IsDescendantOf(Workspace) then
-for _, part in ipairs(character:GetChildren()) do
-if part:IsA("BasePart") then part.CanCollide = false end
-end
-end
-end)
-character.Destroying:Connect(function() steppedConn:Disconnect() end)
-end
-local function trackPlayer(player)
-if player == p then return end
-player.CharacterAdded:Connect(setupCharacterCollision)
-if player.Character then setupCharacterCollision(player.Character) end
-end
-for _, player in ipairs(Players:GetPlayers()) do trackPlayer(player) end
-local orgAdded = Players.PlayerAdded:Connect(trackPlayer)
-AntiFlingToggleBtn.MouseButton1Click:Connect(function()
-antiFlingActive = not antiFlingActive
-AntiFlingToggleBtn.BackgroundColor3 = antiFlingActive and Color3.fromRGB(35, 150, 80) or Color3.fromRGB(180, 50, 50)
-AntiFlingToggleBtn.Text = antiFlingActive and "🛡️ ANTI-FLING: ON" or "🛡️ ANTI-FLING: OFF"
-end)
--- ==========================================
--- 🛠️ PREMIUM TARGET POSITION FIX IMPLEMENTATION 🛠️
--- ==========================================
-local ActiveSideTarget = ""
-local CurrentLoopRoutine = nil
-local function ClearActiveLoops()
-if CurrentLoopRoutine then task.cancel(CurrentLoopRoutine) CurrentLoopRoutine = nil end
-workspace.CurrentCamera.CameraSubject = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-end
-local function GetTargetCharacter()
-if ActiveSideTarget == "" then return nil end
-local targetPlr = Players:FindFirstChild(ActiveSideTarget)
-if targetPlr and targetPlr.Character and targetPlr.Character:FindFirstChild("HumanoidRootPart") then return targetPlr.Character, targetPlr end
-return nil
-end
-local function InitTargetLockLoop(cframeOffset)
-ClearActiveLoops()
-CurrentLoopRoutine = task.spawn(function()
-while task.wait() do
-local char = GetTargetCharacter()
-if char and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-p.Character.HumanoidRootPart.CFrame = char.HumanoidRootPart.CFrame * cframeOffset
-end
-end
-end)
-end
-local function TriggerOrbitMode()
-ClearActiveLoops()
-CurrentLoopRoutine = task.spawn(function()
-local angle = 0
-while task.wait() do
-local char = GetTargetCharacter()
-if char and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-angle = angle + 0.1
-local offset = Vector3.new(math.sin(angle) * 5, 2, math.cos(angle) * 5)
-p.Character.HumanoidRootPart.CFrame = CFrame.new(char.HumanoidRootPart.Position + offset, char.HumanoidRootPart.Position)
-end
-end
-end)
-end
+UIListLayout.Parent = ScrollingTargets
 
-local function ApplyEspHighlight()
-local char = GetTargetCharacter()
-if char then
-if char:FindFirstChild("AyanHighlight") then char.AyanHighlight:Destroy() end
-local hl = Instance.new("Highlight")
-hl.Name = "AyanHighlight"
-hl.FillColor = Color3.fromRGB(0, 255, 200)
-hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-hl.Parent = char
-end
-end
-local CommandsList = {
-{name = "💥 Bang", action = function()
-ClearActiveLoops()
-CurrentLoopRoutine = task.spawn(function()
-while task.wait() do
-local char = GetTargetCharacter()
-if char and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-for i = 1, 10 do
-p.Character.HumanoidRootPart.CFrame = char.HumanoidRootPart.CFrame * CFrame.new(0, 0, 1.2 + (i * 0.1))
-task.wait(0.01)
-end
-end
-end
+MultiBtn.MouseButton1Click:Connect(function()
+    MultiPanel.Visible = true
 end)
-end},
-{name = "👄 Mouthbang", action = function() InitTargetLockLoop(CFrame.new(0, 0.3, -1.1) * CFrame.Angles(0, math.rad(180), 0)) end},
-{name = "🧑‍🦼 Headsit", action = function() InitTargetLockLoop(CFrame.new(0, 2.6, 0)) end},
-{name = "🧘 Backsit", action = function() InitTargetLockLoop(CFrame.new(0, 0.4, 1.1)) end},
-{name = "🌀 Orbit", action = TriggerOrbitMode},
-{name = "👁️ View", action = function()
-local char = GetTargetCharacter()
-if char and char:FindFirstChildOfClass("Humanoid") then workspace.CurrentCamera.CameraSubject = char:FindFirstChildOfClass("Humanoid") end
-end},
-{name = "📌 ESP", action = ApplyEspHighlight},
-{name = "🛑 STOP ALL", action = function()
-ClearActiveLoops()
-for _, plr in ipairs(Players:GetPlayers()) do
-if plr.Character and plr.Character:FindFirstChild("AyanHighlight") then plr.Character.AyanHighlight:Destroy() end
-end
-end}
-}
-for _, cmd in ipairs(CommandsList) do
-local btn = Instance.new("TextButton")
-btn.Size = UDim2.new(1, 0, 0, 30)
-btn.BackgroundColor3 = cmd.name == "🛑 STOP ALL" and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(28, 28, 40)
-btn.Font = Enum.Font.SourceSansBold
-btn.Text = cmd.name
-btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.TextSize = 12
-btn.Parent = CmdScroll
-local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 6) c.Parent = btn
-btn.MouseButton1Click:Connect(cmd.action)
-end
-CmdScroll.CanvasSize = UDim2.new(0, 0, 0, CmdListLayout.AbsoluteContentSize.Y)
-local function RebuildPlayerListGrid()
-for _, item in ipairs(PlayerScroll:GetChildren()) do if item:IsA("TextButton") then item:Destroy() end end
-local filterText = SearchBar.Text:lower()
-for _, plr in ipairs(Players:GetPlayers()) do
-if plr ~= p and (filterText == "" or plr.Name:lower():find(filterText) or plr.DisplayName:lower():find(filterText)) then
-local pBtn = Instance.new("TextButton")
-pBtn.Size = UDim2.new(1, 0, 0, 24)
-pBtn.BackgroundColor3 = (ActiveSideTarget == plr.Name) and Color3.fromRGB(200, 45, 45) or Color3.fromRGB(25, 25, 35)
-pBtn.Font = Enum.Font.SourceSans
-pBtn.Text = "👤 " .. plr.DisplayName .. " (@" .. plr.Name .. ")"
-pBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-pBtn.TextSize = 11
-pBtn.Parent = PlayerScroll
-local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 4) c.Parent = pBtn
-pBtn.MouseButton1Click:Connect(function()
-ActiveSideTarget = plr.Name
-CreateDynamicTargetRow(plr.Name)
-RebuildPlayerListGrid()
+
+AddMoreBtn.MouseButton1Click:Connect(function()
+    local text = MultiTargetBox.Text:match("^%s*(.-)%s*$")
+    if text ~= "" then
+        table.insert(multiTargetList, text)
+        
+        local rowFrame = Instance.new("Frame")
+        rowFrame.Size = UDim2.new(1, -5, 0, 28)
+        rowFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        rowFrame.BackgroundTransparency = 0.9
+        rowFrame.BorderSizePixel = 0
+        rowFrame.ZIndex = 12
+        rowFrame.Parent = ScrollingTargets
+        
+        local rowCorner = Instance.new("UICorner")
+        rowCorner.CornerRadius = UDim.new(0, 6)
+        rowCorner.Parent = rowFrame
+        
+        local itemLabel = Instance.new("TextLabel")
+        itemLabel.Size = UDim2.new(1, -35, 1, 0)
+        itemLabel.Position = UDim2.new(0, 8, 0, 0)
+        itemLabel.BackgroundTransparency = 1
+        itemLabel.Font = Enum.Font.Gotham
+        itemLabel.Text = text
+        itemLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        itemLabel.TextSize = 11
+        itemLabel.TextXAlignment = Enum.TextXAlignment.Left
+        itemLabel.ZIndex = 13
+        itemLabel.Parent = rowFrame
+        
+        -- ❌ Delete Button on the side
+        local deleteBtn = Instance.new("TextButton")
+        deleteBtn.Size = UDim2.new(0, 26, 0, 22)
+        deleteBtn.Position = UDim2.new(1, -28, 0.5, -11)
+        deleteBtn.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+        deleteBtn.BackgroundTransparency = 0.2
+        deleteBtn.Font = Enum.Font.GothamBold
+        deleteBtn.Text = "❌"
+        deleteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        deleteBtn.TextSize = 10
+        deleteBtn.ZIndex = 13
+        deleteBtn.Parent = rowFrame
+        
+        local deleteCorner = Instance.new("UICorner")
+        deleteCorner.CornerRadius = UDim.new(0, 4)
+        deleteCorner.Parent = deleteBtn
+        
+        deleteBtn.MouseButton1Click:Connect(function()
+            for i, v in ipairs(multiTargetList) do
+                if v == text then
+                    table.remove(multiTargetList, i)
+                    break
+                end
+            end
+            rowFrame:Destroy()
+            ScrollingTargets.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 10)
+        end)
+        
+        ScrollingTargets.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 10)
+        MultiTargetBox.Text = ""
+    end
 end)
-end
-end
-PlayerScroll.CanvasSize = UDim2.new(0, 0, 0, PlayerListLayout.AbsoluteContentSize.Y)
-end
-SearchBar.Changed:Connect(function(prop) if prop == "Text" then RebuildPlayerListGrid() end end)
-Players.PlayerAdded:Connect(RebuildPlayerListGrid)
-Players.PlayerRemoving:Connect(RebuildPlayerListGrid)
-task.spawn(RebuildPlayerListGrid)
--- Spammer Initialization Engine Blocks
-ToggleBtn.Name = "ToggleBtn"
-ToggleBtn.Parent = MainFrame
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 150, 80)
-ToggleBtn.Position = UDim2.new(0, 15, 0, 445)
-ToggleBtn.Size = UDim2.new(1, -30, 0, 40)
-ToggleBtn.Font = Enum.Font.SourceSansBold
-ToggleBtn.Text = "▶ START ENGINE SPAM"
+
+SaveCloseBtn.MouseButton1Click:Connect(function()
+    MultiPanel.Visible = false
+end)
+
+----------------------------------------------------------------
+-- 5. START / STOP BUTTON & FOOTER
+----------------------------------------------------------------
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 400, 0, 45)
+ToggleBtn.Position = UDim2.new(0, 20, 0, 260)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "▶ START CYBER SPAM"
 ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ToggleBtn.TextSize = 14
-local btc = Instance.new("UICorner") btc.CornerRadius = UDim.new(0, 8) btc.Parent = ToggleBtn
-StatusLabel.Name = "StatusLabel"
-StatusLabel.Parent = MainFrame
+ToggleBtn.ZIndex = 3
+ToggleBtn.Parent = MainFrame
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 12)
+ToggleCorner.Parent = ToggleBtn
+
+-- Footer Status
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(0, 180, 0, 22)
+StatusLabel.Position = UDim2.new(0, 20, 0, 325)
 StatusLabel.BackgroundTransparency = 1
-StatusLabel.Position = UDim2.new(0, 0, 0, 495)
-StatusLabel.Size = UDim2.new(1, 0, 0, 18)
-StatusLabel.Font = Enum.Font.SourceSansItalic
-StatusLabel.Text = "System Status: Standing By"
-StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
-StatusLabel.TextSize = 12
-local function SendChatMessage(msg)
-local TextChatService = game:GetService("TextChatService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
-local textChannel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
-if textChannel then textChannel:SendAsync(msg) end
-else
-local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
-if chatEvents then
-local sayMessage = chatEvents:FindFirstChild("SayMessageRequest")
-if sayMessage then sayMessage:FireServer(msg, "All") end
-end
-end
+StatusLabel.Font = Enum.Font.GothamSemibold
+StatusLabel.Text = "💤 SYSTEM READY"
+StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 190)
+StatusLabel.TextSize = 11
+StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.ZIndex = 3
+StatusLabel.Parent = MainFrame
+
+local PoweredLabel = Instance.new("TextLabel")
+PoweredLabel.Size = UDim2.new(0, 200, 0, 22)
+PoweredLabel.Position = UDim2.new(1, -220, 0, 325)
+PoweredLabel.BackgroundTransparency = 1
+PoweredLabel.Font = Enum.Font.GothamBold
+PoweredLabel.Text = "MADE BY AYANUU ⚡"
+PoweredLabel.TextColor3 = Color3.fromRGB(180, 200, 255)
+PoweredLabel.TextSize = 11
+PoweredLabel.TextXAlignment = Enum.TextXAlignment.Right
+PoweredLabel.ZIndex = 3
+PoweredLabel.Parent = MainFrame
+
+----------------------------------------------------------------
+-- 6. iOS GLASS BUBBLE SPINNING & DRAGGABLE FLOATING BUTTON
+----------------------------------------------------------------
+local OpenBtn = Instance.new("ImageButton")
+OpenBtn.Size = UDim2.new(0, 52, 0, 52)
+OpenBtn.Position = UDim2.new(0, 20, 0.5, -26)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+OpenBtn.BackgroundTransparency = 0.3 -- iOS Glass Bubble Effect
+OpenBtn.BorderSizePixel = 0
+OpenBtn.Image = "rbxassetid://94710294944947"
+OpenBtn.Visible = false
+OpenBtn.ZIndex = 5
+OpenBtn.Parent = ScreenGui
+
+-- iOS Circular Bubble Shape
+local OpenBtnCorner = Instance.new("UICorner")
+OpenBtnCorner.CornerRadius = UDim.new(1, 0)
+OpenBtnCorner.Parent = OpenBtn
+
+-- Glass Stroke Border for Floating Button
+local OpenBtnStroke = Instance.new("UIStroke")
+OpenBtnStroke.Color = Color3.fromRGB(255, 255, 255)
+OpenBtnStroke.Transparency = 0.5
+OpenBtnStroke.Thickness = 1.5
+OpenBtnStroke.Parent = OpenBtn
+
+-- Spin effect
+task.spawn(function()
+    local rotation = 0
+    while task.wait(0.03) do
+        rotation = (rotation + 4) % 360
+        OpenBtn.Rotation = rotation
+    end
+end)
+
+-- Draggable logic
+local dragging = false
+local dragInput, dragStart, startPos
+
+local function updatePos(input)
+    local delta = input.Position - dragStart
+    OpenBtn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 end
 
-local BaseRoastTemplates = {
-"🔮☄️ TMX MAI TOXIC KA %s 😝TAP KARKE BOL %s OP 🔮☄️",
-"👑🔥 TMX %s GODZILA POWER SONIC BEEM UNLEASHED 1000% MAXIMUM DESTRUCTION OVERLOAD 🔥👑",
-"🦍⚡ tmx %s SUPER ULTRA BRAZIL TIGER GORILLA PUNCH CRUSHING THE WHOLE SERVER ⚡🦍",
-"💥☀️ tmx %s MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS ALL DIMENSIONS ☀️💥",
-"🦁🐉 tmx %s ULTIMATE APEX PREDATOR MODE: DRAGON RAGE COMBINED WITH TIGER SPEED 🐉🦁",
-"☄️🦾 tmx %s CYBERNETIC HYPER BEAM: OBLITERATING ALL OPPONENTS IN ONE TAP 🦾☄️",
-"👑💥 tmx %s SUPREME OVERLORD UNLEASHING 9999X INTERGALACTIC PLASMA EXPLOSION DIRECTLY ON YOUR HEAD 💥👑",
-"⚡🐉 tmx %s ELECTRIC DRAGON EMBERS BURNING THROUGH ENTIRE LOBBY WITH MAXIMUM VOLTAGE ENERGY ⚡🐉",
-"🦾🔥 tmx %s CYBER MECHA GODZILA LASER CANNON SHORT-CIRCUITING YOUR WHOLE DEVICE FPS TO ZERO 🔥🦾",
-"👑🔥 tmx %s SUPREME DIMENSIONAL RULER SUMMONING THE ANCIENT GODZILA FURY TO WIPE THE MAP CLEAN 🔥👑",
-"⚡🌀 tmx %s QUANTUM TIME-WARP VORTEX SUCKING ALL YOUR SKILLS AND FPS INTO THE DEEP VOID 🌀⚡"
-}
-local SpamLoop = nil
-local IsSpamming = false
+OpenBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = OpenBtn.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+OpenBtn.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        updatePos(input)
+    end
+end)
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenBtn.Visible = true
+end)
+
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenBtn.Visible = false
+end)
+
+----------------------------------------------------------------
+-- 7. ROBUST CHAT SENDER & SPAMMER LOGIC
+----------------------------------------------------------------
+local function send(msg)
+    local success = false
+    pcall(function()
+        local textChannel = TextChatService and TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+        if textChannel then
+            textChannel:SendAsync(msg)
+            success = true
+        end
+    end)
+    
+    if not success then
+        pcall(function()
+            local chatEvent = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+            if chatEvent and chatEvent:FindFirstChild("SayMessageRequest") then
+                chatEvent.SayMessageRequest:FireServer(msg, "All")
+                success = true
+            end
+        end)
+    end
+end
+
+-- Loaded Startup Message (Only AYANUU SPAMER LOAD...)
+task.spawn(function()
+    task.wait(1)
+    send("AYANUU SPAMER LOAD...")
+end)
+
+local function getTargetList()
+    local list = {}
+    for _, name in ipairs(multiTargetList) do
+        table.insert(list, name)
+    end
+    local singleText = TargetBox.Text:match("^%s*(.-)%s*$")
+    if singleText ~= "" then
+        table.insert(list, singleText)
+    end
+    return list
+end
+
+local isSpamming = false
+
 ToggleBtn.MouseButton1Click:Connect(function()
-if not IsSpamming then
-local TargetsList = {}
-for _, box in ipairs(TargetsTextBoxesList) do
-if box.Text ~= "" and box.Text ~= " " then table.insert(TargetsList, box.Text) end
-end
-if #TargetsList == 0 then
-StatusLabel.Text = "❌ Provide 1+ Target Identities!"
-StatusLabel.TextColor3 = Color3.fromRGB(255, 65, 65)
-return
-end
-local currentCustomName = "AYANUU"
-if YourNameInput.Text ~= "" and YourNameInput.Text ~= " " then currentCustomName = YourNameInput.Text end
-local DynamicRoastLines = {}
-for _, template in ipairs(BaseRoastTemplates) do
-table.insert(DynamicRoastLines, string.gsub(template, "%%s", currentCustomName))
-end
-IsSpamming = true
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(200, 45, 45)
-ToggleBtn.Text = "🛑 KILL ENGINE SPAM"
-StatusLabel.Text = "🚀 Spam Server Active (" .. #TargetsList .. " Linked)"
-StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
-SpamLoop = task.spawn(function()
-local lineIndex = 1
-local targetIndex = 1
-local paddingIndex = 1
-while IsSpamming do
-local CurrentTarget = TargetsList[targetIndex]
-local CurrentLine = DynamicRoastLines[lineIndex]
-if CustomMsgInput.Text ~= "" then CurrentLine = " " .. CustomMsgInput.Text end
-local SelectedPadding = ""
-if usePadding then
-if autoPadding then SelectedPadding = PaddingsList[paddingIndex] .. " " else SelectedPadding = PaddingsList[manualPaddingIndex] .. " " end
-end
-SendChatMessage(SelectedPadding .. "[" .. CurrentTarget .. "]" .. CurrentLine)
-if usePadding and autoPadding then
-paddingIndex = paddingIndex + 1
-if paddingIndex > #PaddingsList then paddingIndex = 1 end
-end
-if CustomMsgInput.Text == "" then
-lineIndex = lineIndex + 1
-if lineIndex > #DynamicRoastLines then lineIndex = 1 end
-end
-targetIndex = targetIndex + 1
-if targetIndex > #TargetsList then targetIndex = 1 end
-task.wait(UserDefinedDelay)
-end
+    isSpamming = not isSpamming
+    if isSpamming then
+        ToggleBtn.Text = "■ STOP CYBER SPAM"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+        StatusLabel.Text = "🟢 SPAMMING..."
+    else
+        ToggleBtn.Text = "▶ START CYBER SPAM"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+        StatusLabel.Text = "💤 READY"
+    end
 end)
-else
-IsSpamming = false
-if SpamLoop then task.cancel(SpamLoop) SpamLoop = nil end
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 150, 80)
-ToggleBtn.Text = "▶ START ENGINE SPAM"
-StatusLabel.Text = "System Status: Stopped Safely"
-StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
-end
+
+local autoSymbolList = {"-_=", "_", "+_+", "~", "!_!"}
+
+local messages = {
+    "TMK MARE⚡ GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥💥",
+    "TMX MEH 🦍 SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 🐯🌪️",
+    "TMK MARE 🌊 SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION 💨🚀",
+    "TMX MEH 🐅 ULTIMATE BEAST MODE ACTIVATED: GODZILA ROAR COMBINED WITH TIGER SPEED AND GORILLA SMASH 🦖🔥",
+    "TMK MARE⚡ ULTIMATE SONIC BEEM DESTRUCTION RAY BURNING DOWN EVERYTHING IN SIGHT 💥⚡",
+    "TMX MEH 🦍 BRAZIL TIGER HYPER DRIFT KICK MEETS GORILLA EARTHQUAKE SMASH COMBO OF DOOM 🌍💪",
+    "TMK MARE 🌊 MEGA POWER WAVE IS OVERWHELMING THE ENTIRE SERVER WITH TIDAL WAVE TSUNAMI ENERGY ⚡🌊",
+    "TMX MEH 🦖 WARNING: GODZILA POWER IS COMPLETELY UNSTOPPABLE IN THE CHAT ROOM RIGHT NOW 👑📢",
+    "TMK MARE 🦍 GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EVERYWHERE 🌍📉💥",
+    "TMX MEH ⚡ SONIC BEEM CHARGING UP TO MAXIMUM OVERDRIVE POWER LEVEL INFINITE LIGHTNING SPEED 🔋♾️"
+}
+
+task.spawn(function()
+    local targetIndex = 1
+    local symbolIndex = 1
+    while true do
+        if isSpamming then
+            local targets = getTargetList()
+            local delayTime = tonumber(SpeedBox.Text) or 1
+            
+            local currentSymbol = SymbolBox.Text
+            if autoSymbolsActive then
+                currentSymbol = autoSymbolList[symbolIndex]
+                symbolIndex = (symbolIndex % #autoSymbolList) + 1
+            end
+            
+            for i, msg in ipairs(messages) do
+                if not isSpamming then break end
+                
+                targets = getTargetList()
+                local taggedTarget = ""
+                if #targets > 0 then
+                    if targetIndex > #targets then targetIndex = 1 end
+                    taggedTarget = "[" .. targets[targetIndex] .. "]"
+                    targetIndex = targetIndex + 1
+                end
+                
+                if autoSymbolsActive then
+                    currentSymbol = autoSymbolList[symbolIndex]
+                    symbolIndex = (symbolIndex % #autoSymbolList) + 1
+                end
+                
+                -- Reduced multiplier (15) so symbols stay compact and balanced in chat
+                local line = string.rep(currentSymbol ~= "" and currentSymbol or "-_-", 15)
+                local finalMsg = line .. " " .. taggedTarget .. " " .. msg
+                
+                send(finalMsg)
+                task.wait(delayTime)
+            end
+        else
+            task.wait(0.5)
+        end
+    end
 end)
-print("Premium Glassmorphism Target Spammer V6.0 Injection Complete!")
